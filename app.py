@@ -13,8 +13,20 @@ except ImportError:
     HAS_PLOTLY = False
 
 st.set_page_config(page_title="ThreatForge // Security Operations", layout="wide", initial_sidebar_state="expanded")
-init_db()
-st_autorefresh(interval=2000, key="threatforge_live_sync")
+@st.cache_resource
+def initialize_database():
+    init_db()
+    return True
+
+try:
+    initialize_database()
+except Exception:
+    st.error("Database connection unavailable. Check the DATABASE_URL secret and Supabase project status.")
+    if st.button("Retry connection"):
+        st.rerun()
+    st.stop()
+
+st_autorefresh(interval=5000, key="threatforge_live_sync")
 
 
 def inject_ui_styles():
@@ -81,7 +93,8 @@ def analyze_ip_activity(df: pd.DataFrame, blocked_df: pd.DataFrame, threshold: i
             default=0
         )
         if max_burst >= threshold:
-            block_ip(ip, ip_type=origin, reason=f"{threshold}+ fails in {window_sec}s")
+            if ip not in blocked_set:
+                block_ip(ip, ip_type=origin, reason=f"{threshold}+ fails in {window_sec}s")
             blocked_set.add(ip)
 
         is_blocked = ip in blocked_set
@@ -147,7 +160,7 @@ def render_graph(df: pd.DataFrame, title: str, key_prefix: str, styles: list[str
     size = c3.selectbox("Size", ["Compact", "Full Screen"], key=f"{key_prefix}_size", label_visibility="collapsed")
     grouped = (df.assign(bucket=df["event_time"].dt.floor("5s")).groupby(["bucket", "status"]) if is_timeline else df.groupby(["ip_address", "status"])).size().reset_index(name="Attempts")
     fig = build_chart(grouped, "bucket" if is_timeline else "ip_address", "Timestamp" if is_timeline else "Source IP", style, 450 if size == "Full Screen" else 285, is_timeline)
-    st.plotly_chart(fig, use_container_width=True, config=cfg)
+    st.plotly_chart(fig, width="stretch", config=cfg)
 
 
 def render_graphs_section(df: pd.DataFrame):
@@ -197,7 +210,7 @@ def view_live_monitoring():
         if not intel_df.empty:
             filtered = intel_df[intel_df["IP Status"] == "BLOCKED"] if filter_cat == "BLOCKED" else (intel_df[intel_df["Origin"] == filter_cat] if filter_cat in ("REAL", "FAKE (SPOOFED)") else intel_df)
             cell_map = {"BLOCKED": "color:#f43f5e;font-weight:800;", "FAKE (SPOOFED)": "color:#f59e0b;font-weight:700;", "REAL": "color:#10b981;font-weight:700;", "ACTIVE": "color:#10b981;font-weight:700;"}
-            st.dataframe(filtered.style.map(lambda v: cell_map.get(v, ""), subset=["Origin", "IP Status"]), use_container_width=True, hide_index=True, height=195)
+            st.dataframe(filtered.style.map(lambda v: cell_map.get(v, ""), subset=["Origin", "IP Status"]), width="stretch", hide_index=True, height=195)
         else:
             st.markdown('<div class="notif-safe"><strong>Perimeter Nominal:</strong> Monitoring login velocity (10+ tries in 15s triggers auto-block).</div>', unsafe_allow_html=True)
 
@@ -206,7 +219,7 @@ def view_live_monitoring():
             for _, row in blocked_df.iterrows():
                 b1, b2 = st.columns([3.2, 1.0])
                 b1.caption(f"**{row['ip_address']}** [{row['ip_type']}] — {row['reason']}")
-                if b2.button("Unblock", key=f"unblock_{row['ip_address']}", use_container_width=True):
+                if b2.button("Unblock", key=f"unblock_{row['ip_address']}", width="stretch"):
                     unblock_ip(row["ip_address"])
                     st.rerun()
 
@@ -217,7 +230,7 @@ def view_live_monitoring():
             display["event_time"] = display["event_time"].dt.strftime("%H:%M:%S")
             display = display.rename(columns={"id": "ID", "event_time": "Time", "ip_address": "IP Address", "ip_type": "Origin", "username": "User", "status": "Status"})
             st_colors = {"FAILED": "color:#f43f5e;font-weight:700;", "BLOCKED": "color:#f59e0b;font-weight:700;", "SUCCESS": "color:#10b981;font-weight:700;"}
-            st.dataframe(display.style.map(lambda v: st_colors.get(v, ""), subset=["Status"]), use_container_width=True, height=245, hide_index=True)
+            st.dataframe(display.style.map(lambda v: st_colors.get(v, ""), subset=["Status"]), width="stretch", height=245, hide_index=True)
             st.download_button("Download Event Log (CSV)", display.to_csv(index=False).encode("utf-8"), "threatforge_login_log.csv", "text/csv")
         else:
             st.caption("No login events recorded yet.")
@@ -267,7 +280,7 @@ def main():
     st.sidebar.markdown("#### THREATFORGE MENU")
     page = st.sidebar.radio("Navigation", ["Live Operations", "Password Check", "Security Reports"], label_visibility="collapsed")
     st.sidebar.markdown("---")
-    if st.sidebar.button("Clear All Events", use_container_width=True):
+    if st.sidebar.button("Clear All Events", width="stretch"):
         clear_all_events()
         st.session_state["last_toast_sig"] = ""
         st.rerun()
