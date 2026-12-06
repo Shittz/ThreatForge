@@ -1,6 +1,7 @@
 import sqlite3
 import os
 from contextlib import contextmanager
+from functools import lru_cache
 from datetime import datetime
 from pathlib import Path
 import pandas as pd
@@ -20,11 +21,21 @@ class PostgresAdapter:
             query = query.replace("INSERT OR IGNORE INTO", "INSERT INTO") + " ON CONFLICT DO NOTHING"
         return self.conn.execute(query, params)
 
+@lru_cache(maxsize=1)
+def get_pool():
+    from psycopg_pool import ConnectionPool
+    pool = ConnectionPool(
+        conninfo=DATABASE_URL,
+        kwargs={"connect_timeout": 10, "sslmode": "require"},
+        min_size=0, max_size=4, timeout=15,
+        max_idle=120, open=True,
+    )
+    return pool
+
 @contextmanager
 def get_conn():
     if DATABASE_URL:
-        import psycopg
-        with psycopg.connect(DATABASE_URL, connect_timeout=10, sslmode="require") as conn:
+        with get_pool().connection() as conn:
             yield PostgresAdapter(conn)
     else:
         conn = sqlite3.connect(DB_PATH, timeout=10)
