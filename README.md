@@ -19,11 +19,31 @@ ThreatForge is an educational cybersecurity project that demonstrates authentica
 - Password-strength assessment and downloadable security reports
 - Optional authenticated event-ingestion API
 
+## Project screenshots
+
+### Live SOC dashboard
+
+Authentication activity, interactive charts, IP blocking and live event logs.
+
+![Live SOC dashboard](screenshots/Screenshot%202026-12-07%20032121.png)
+
+### Brute-force simulation
+
+![Brute-force simulation](screenshots/simulation.png)
+
+### Successful login
+
+![Successful login](screenshots/successful-login.png)
+
+### Security assessment report
+
+![Security assessment report](screenshots/Screenshot%202026-12-07%20032150.png)
+
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A[Local login portal] --> B[SQLite event database]
+    A[Local login portal] --> B[SQLite / PostgreSQL event database]
     C[Optional ingestion API] --> B
     B --> D[Streamlit SOC dashboard]
     D --> E[Detection and alerts]
@@ -61,7 +81,7 @@ The database is generated automatically. Press Ctrl+C to stop the launcher.
 
 ## Detection methodology
 
-Authentication events are recorded in SQLite and grouped by source IP. The dashboard counts failed attempts within a configurable time window and flags repeated failures. The local portal also demonstrates application-level blocking. IP-origin labels are demonstration heuristics, not verified spoofing detection.
+Authentication events are recorded in SQLite locally or PostgreSQL in cloud mode and grouped by source IP. The dashboard counts failed attempts within a configurable time window and flags repeated failures. The local portal also demonstrates application-level blocking. IP-origin labels are demonstration heuristics, not verified spoofing detection.
 
 ## Security and limitations
 
