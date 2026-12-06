@@ -27,6 +27,10 @@ Authentication activity, interactive charts, IP blocking and live event logs.
 
 ![Live SOC dashboard](screenshots/live-operations.png)
 
+### Login portal
+
+![ThreatForge login portal](screenshots/login-portal.png)
+
 ### Brute-force simulation
 
 ![Brute-force simulation](screenshots/simulation.png)
