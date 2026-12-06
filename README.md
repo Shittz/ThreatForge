@@ -19,22 +19,6 @@ ThreatForge is an educational cybersecurity project that demonstrates authentica
 - Password-strength assessment and downloadable security reports
 - Optional authenticated event-ingestion API
 
-## Project screenshots
-
-The following screenshots show an earlier ThreatForge prototype (October 2026). The current release has a separate FastAPI login portal and a redesigned SOC dashboard.
-
-### Brute-force detection dashboard
-
-![ThreatForge prototype detection dashboard](screenshots/dashboard.png)
-
-### Authentication analytics and event log
-
-![ThreatForge prototype authentication analytics](screenshots/login%20lab.png)
-
-### Security assessment report
-
-![ThreatForge prototype security report](screenshots/reports.png)
-
 ## Architecture
 
 ```mermaid
