@@ -1,144 +1,85 @@
-# 🛡️ ThreatForge – Security Suite
+# 🛡️ ThreatForge
 
-**Brute-Force Attack Detection and Security Monitoring System**
+### Brute Force Attack Detection and Alert System
 
-ThreatForge is an educational cybersecurity project developed using Python and Streamlit. It demonstrates brute-force attack detection, login activity monitoring, basic security scanning, password strength analysis, and security reporting.
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688)
+![Streamlit](https://img.shields.io/badge/Streamlit-SOC-FF4B4B)
+![SQLite](https://img.shields.io/badge/SQLite-storage-003B57)
 
-## 🎯 Project Objectives
+ThreatForge is an educational cybersecurity project that demonstrates authentication monitoring, suspicious login detection and security alerts in a controlled local environment.
 
-- Detect suspicious login patterns.
-- Monitor repeated failed login attempts.
-- Identify potential brute-force attacks.
-- Perform basic static security checks on source code.
-- Evaluate password strength.
-- Generate security reports and export login records.
+## Features
 
-## 🚀 Features
+- FastAPI login portal with a local synthetic-event simulator
+- Live SOC dashboard with automatic refresh
+- Configurable failed-login thresholds and time windows
+- Application-level IP blocking and alerts
+- Authentication charts, event history and CSV export
+- Password-strength assessment and downloadable security reports
+- Optional authenticated event-ingestion API
 
-### 1. Attack Detection
-- Monitor login attempts.
-- Configure failed-attempt thresholds.
-- Configure detection time windows.
-- Identify suspicious IP addresses.
-- Generate risk-level alerts.
-- Visualize login statistics.
+## Architecture
 
-### 2. Local Login Lab
-- Simulated login environment.
-- Test successful and failed authentication.
-- Generate login events for detection testing.
-- Demonstrate brute-force detection safely.
-
-**Demo credentials:**
-- Username: `student`
-- Password: `ThreatForge123!`
-
-Passwords entered in the Local Login Lab are not stored.
-
-### 3. Security Scanner
-- Scan local project files.
-- Identify possible hard-coded passwords and API keys.
-- Check for potentially unsafe coding patterns.
-- Display findings according to severity.
-
-### 4. Credential Security Check
-- Evaluate password length.
-- Check uppercase and lowercase characters.
-- Check numbers and special characters.
-- Provide password improvement suggestions.
-
-### 5. Protection Recommendations
-Provides security recommendations such as:
-- Rate limiting.
-- Temporary account/IP lockout.
-- Multi-factor authentication.
-- Strong password policies.
-- Security logging and alerts.
-
-### 6. Security Reports
-- View login activity.
-- Export login records as CSV.
-- Generate downloadable security assessment reports.
-
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Python | Core programming language |
-| Streamlit | Web application interface |
-| SQLite | Local database |
-| Pandas | Data processing |
-| Regular Expressions | Pattern matching |
-| CSV | Login log export |
-
-## ⚙️ Installation and Setup
-
-### Prerequisites
-- Python installed on your computer.
-- GitHub project downloaded or cloned.
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/rekzii23/ThreatForge.git
+```mermaid
+flowchart LR
+    A[Local login portal] --> B[SQLite event database]
+    C[Optional ingestion API] --> B
+    B --> D[Streamlit SOC dashboard]
+    D --> E[Detection and alerts]
+    E --> B
 ```
 
-### 2. Enter the project directory
+## Installation
+
+Requires Python 3.10 or newer.
 
 ```bash
+git clone https://github.com/Shittz/ThreatForge.git
 cd ThreatForge
-```
-
-### 3. Install dependencies
-
-```bash
 python -m pip install -r requirements.txt
+python run_all.py
 ```
 
-### 4. Run the application
+| Interface | Local URL |
+| --- | --- |
+| Login portal | http://127.0.0.1:5000 |
+| SOC dashboard | http://127.0.0.1:8501 |
 
-```bash
-python -m streamlit run app.py
-```
+The database is generated automatically. Press Ctrl+C to stop the launcher.
 
-### 5. Open the application
+## Project structure
 
-Visit:
+| File | Responsibility |
+| --- | --- |
+| app.py | SOC dashboard, analysis and reporting |
+| website.py | Local authentication portal and simulation |
+| database.py | Event storage and blocklist management |
+| api.py | Optional event ingestion |
+| run_all.py | Launches the portal and dashboard |
+| requirements.txt | Python dependencies |
 
-```text
-http://localhost:8501
-```
+## Detection methodology
 
-## 🔍 How Brute-Force Detection Works
+Authentication events are recorded in SQLite and grouped by source IP. The dashboard counts failed attempts within a configurable time window and flags repeated failures. The local portal also demonstrates application-level blocking. IP-origin labels are demonstration heuristics, not verified spoofing detection.
 
-1. Login attempts are recorded.
-2. Events are stored in an SQLite database.
-3. Failed login attempts are filtered.
-4. Attempts are grouped by IP address.
-5. The system checks attempts within a configured time window.
-6. If the threshold is reached, a suspicious activity alert is generated.
+## Security and limitations
 
-## 📁 Project Structure
+This is a local educational prototype, not a production authentication service or network firewall. The sample accounts, simulated password recovery and synthetic events are intended only for demonstrations. Never enter real credentials or expose the services publicly. The optional ingestion API requires a strong independently configured THREATFORGE_API_KEY. Use only on systems you own or have permission to assess.
 
-```text
-ThreatForge/
-│
-├── app.py
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
+## References
 
-The SQLite database is generated
----
+- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [Python](https://docs.python.org/3/)
+- [FastAPI](https://fastapi.tiangolo.com/)
+- [Streamlit](https://docs.streamlit.io/)
+- [Pandas](https://pandas.pydata.org/docs/)
+- [SQLite](https://www.sqlite.org/docs.html)
+- [Plotly](https://plotly.com/python/)
 
-## 📸 Project Screenshots
+## Developer
 
-### 1. Security Dashboard
-![Dashboard](screenshots/dashboard.png)
-
-### 2. Local Login Lab
-![Login Lab](screenshots/login%20lab.png)
-
-### 3. Security Reports
-![Reports](screenshots/reports.png)
+**Rakshit Sharma**  
+B.Tech Electronics and Communication Engineering  
+Minor Degree in Cyber Security — MDC-CS-301  
+Model Institute of Engineering and Technology, Jammu | 2026
