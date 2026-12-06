@@ -25,7 +25,7 @@ ThreatForge is an educational cybersecurity project that demonstrates authentica
 
 Authentication activity, interactive charts, IP blocking and live event logs.
 
-![Live SOC dashboard](screenshots/Screenshot%202026-12-07%20032121.png)
+![Live SOC dashboard](screenshots/live-operations.png)
 
 ### Brute-force simulation
 
@@ -37,7 +37,7 @@ Authentication activity, interactive charts, IP blocking and live event logs.
 
 ### Security assessment report
 
-![Security assessment report](screenshots/Screenshot%202026-12-07%20032150.png)
+![Security assessment report](screenshots/security-reports.png)
 
 ## Architecture
 
